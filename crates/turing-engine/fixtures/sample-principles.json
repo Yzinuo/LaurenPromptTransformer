@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "author": "Lauren Tan (@poteto)",
+  "updated_at": "2026-03-01",
+  "principles": [
+    {
+      "id": "LT-01",
+      "title": "Fix the class of bug, not just the symptom",
+      "title_zh": "根治一类问题，而非只修表面症状",
+      "core_idea": "Don't stop at patching a single crash site; trace all code paths that enter the broken invariant and fix the root cause so the entire class of bug cannot recur.",
+      "rewrite_rule": "Transform vague bugfix asks into a root-cause investigation, invariant enforcement across all entry paths, and a regression test that fails before the fix and passes after.",
+      "trigger_scenarios": ["bugfix", "crash", "regression", "edge-case"],
+      "source_type": "tweet",
+      "source_name": "Lauren Tan (@poteto) on X",
+      "source_date": "2025-11-12",
+      "source_url": "https://x.com/poteto/status/1856000000000000001",
+      "quote": "Always ask the agent to fix the class of bug and add a regression test that fails before the fix.",
+      "quote_zh": "永远让 Agent 解决这一整类问题，并补上修复前必失败的回归测试。"
+    },
+    {
+      "id": "LT-02",
+      "title": "Define crisp verification criteria before editing",
+      "title_zh": "先给可执行的验收标准，再动代码",
+      "core_idea": "Agents perform dramatically better when given explicit behavioral invariants and an executable verification loop instead of open-ended instructions.",
+      "rewrite_rule": "State concrete inputs, expected outputs, edge cases, and the exact command or test assertion the agent must run to prove the change works.",
+      "trigger_scenarios": ["feature", "refactor", "testing", "verification"],
+      "source_type": "podcast",
+      "source_name": "Engineering with AI Agents Podcast",
+      "source_date": "2025-12-03",
+      "source_url": "https://example.com/poteto/podcast-verification-loops",
+      "quote": "If the agent has a tight, deterministic feedback loop, quality jumps immediately.",
+      "quote_zh": "只要给 Agent 一个紧凑且确定性的验证闭环，产出质量会立刻跃升。"
+    },
+    {
+      "id": "LT-03",
+      "title": "Conserve context with bounded scope and explicit non-goals",
+      "title_zh": "限定改动边界与明确不做项，保护上下文信噪比",
+      "core_idea": "Overbroad prompts cause agents to wander across unrelated files and dilute reasoning quality. Explicitly state which modules are in scope and what must stay untouched.",
+      "rewrite_rule": "Pin the exact target files or module boundaries, list explicit non-goals, and require minimal targeted diffs.",
+      "trigger_scenarios": ["refactor", "architecture", "scope", "large-repo"],
+      "source_type": "blog",
+      "source_name": "poteto.dev Engineering Notes",
+      "source_date": "2026-01-18",
+      "source_url": "https://poteto.dev/notes/context-hygiene-for-agents",
+      "quote": "Bounded scope and explicit non-goals keep agents sharp and diffs reviewable.",
+      "quote_zh": "明确的改动边界与不做项，能让 Agent 保持专注并产出易于评审的变更。"
+    },
+    {
+      "id": "LT-04",
+      "title": "Decompose ambiguous work into plan, vertical slice, then verify",
+      "title_zh": "先对齐方案再按纵向切片推进，最后端到端验证",
+      "core_idea": "For multi-part requests, ask the agent to surface trade-offs and assumptions briefly before writing code, then implement one end-to-end slice at a time.",
+      "rewrite_rule": "Instruct the agent to state assumptions and touchpoints first, deliver a minimal working vertical slice, and verify behavior before expanding.",
+      "trigger_scenarios": ["design", "greenfield", "ambiguity", "planning"],
+      "source_type": "interview",
+      "source_name": "AI Engineering Summit Interview",
+      "source_date": "2026-02-08",
+      "source_url": "https://example.com/poteto/interview-vertical-slices",
+      "quote": "Have the model clarify assumptions and ship thin vertical slices instead of giant speculative rewrites.",
+      "quote_zh": "让模型先说明假设并交付薄纵向切片，而不是一次性做庞大的臆测式重写。"
+    }
+  ],
+  "demo_examples": [
+    {
+      "raw_prompt": "修一下这个闪退",
+      "headline": "让这类闪退以后都不再发生。",
+      "body": "先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "highlights": ["回归测试"],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "将模糊的修闪退要求转化为根因排查与回归测试闭环。"
+        }
+      ]
+    }
+  ]
+}
