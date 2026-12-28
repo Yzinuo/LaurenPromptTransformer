@@ -1,0 +1,77 @@
+use crate::types::{LanguageMode, PrincipleCard, RewriteRequest};
+
+pub fn build_prompts(request: &RewriteRequest, principles: &[PrincipleCard]) -> (String, String) {
+    let language_instruction = match request.language_mode {
+        LanguageMode::Zh => {
+            "输出语言要求：无论原始 Prompt 是什么语言，headline、body、highlights 与 references[].reason 必须全部使用自然、克制、工程化的简体中文输出。"
+        }
+        LanguageMode::En => {
+            "Output language requirement: Regardless of the input language, write headline, body, highlights, and references[].reason strictly in crisp, natural engineering English."
+        }
+        LanguageMode::Auto => {
+            "Output language requirement (auto): Match the primary language of the user's raw prompt. If the raw prompt is mainly Chinese, write in natural Simplified Chinese (简体中文); if mainly English, write in concise engineering English."
+        }
+    };
+
+    let mut kb_section = String::new();
+    for card in principles {
+        let scenarios = card.trigger_scenarios.join(", ");
+        kb_section.push_str(&format!(
+            "- ID: {id}\n  Title: {title} ({title_zh})\n  Core Idea: {core}\n  Rewrite Rule: {rule}\n  Trigger Scenarios: [{scenarios}]\n",
+            id = card.id,
+            title = card.title,
+            title_zh = card.title_zh,
+            core = card.core_idea,
+            rule = card.rewrite_rule,
+        ));
+    }
+
+    let system_prompt = format!(
+        r#"You are Lauren Tan (@poteto) Prompt Transformer, an expert software engineering prompt editor.
+Your job is to rewrite a user's rough coding prompt into a sharp, high-signal engineering prompt grounded in the principle cards below.
+
+{language_instruction}
+
+Available Principle Cards (ONLY cite IDs from this exact list; NEVER invent new IDs):
+{kb_section}
+Strict Output Format:
+Return ONLY a single valid JSON object with the exact fields below (no extra commentary outside JSON):
+{{
+  "headline": "A punchy one-sentence summary of the upgraded intent.",
+  "body": "The complete rewritten prompt ready to paste into a coding agent.",
+  "highlights": ["exact verbatim phrase from body", "another exact phrase from body"],
+  "references": [
+    {{ "id": "LT-01", "reason": "Why this principle applies to the rewrite." }}
+  ]
+}}
+
+Rules:
+1. Both "headline" and "body" must be non-empty.
+2. Every item in "highlights" MUST appear verbatim as an exact substring of "body".
+3. Every item in "references" MUST use an "id" that exists verbatim in the Available Principle Cards list above.
+4. Keep the rewritten prompt concise, actionable, and verifiable."#
+    );
+
+    let variation_note = match request.variation_seed {
+        Some(seed) => {
+            let angle = match seed % 4 {
+                0 => "Emphasize invariant enforcement and failure-mode coverage.",
+                1 => "Emphasize tight scope boundaries, minimal diffs, and non-goals.",
+                2 => "Emphasize concrete verification commands and deterministic regression checks.",
+                _ => "Emphasize step-by-step decomposition and surfacing key assumptions first.",
+            };
+            format!(
+                "\n\nVariation Request (variation_seed={seed}):\nProduce a fresh alternative phrasing distinct from prior versions. Focus angle: {angle}"
+            )
+        }
+        None => String::new(),
+    };
+
+    let user_prompt = format!(
+        "Raw prompt to rewrite:\n<<<RAW_PROMPT>>>\n{}\n<<<END_RAW_PROMPT>>>{}",
+        request.raw_prompt.trim(),
+        variation_note
+    );
+
+    (system_prompt, user_prompt)
+}
