@@ -63,6 +63,7 @@ impl CommandRunner for SystemCommandRunner {
         #[cfg(windows)]
         {
             cmd.creation_flags(CREATE_NO_WINDOW);
+            apply_windows_system_proxy(&mut cmd);
         }
 
         let mut child = cmd.spawn().map_err(|err| {
@@ -126,6 +127,110 @@ impl CommandRunner for SystemCommandRunner {
             stdout: String::from_utf8_lossy(&stdout_bytes).to_string(),
             stderr: String::from_utf8_lossy(&stderr_bytes).to_string(),
         })
+    }
+}
+
+#[cfg(windows)]
+fn apply_windows_system_proxy(cmd: &mut Command) {
+    let has_http = std::env::var_os("HTTP_PROXY")
+        .or_else(|| std::env::var_os("http_proxy"))
+        .is_some();
+    let has_https = std::env::var_os("HTTPS_PROXY")
+        .or_else(|| std::env::var_os("https_proxy"))
+        .is_some();
+    if has_http && has_https {
+        return;
+    }
+
+    let Some((http_proxy, https_proxy)) = detect_windows_system_proxy() else {
+        return;
+    };
+    if !has_http {
+        if let Some(p) = http_proxy {
+            cmd.env("HTTP_PROXY", &p).env("http_proxy", &p);
+        }
+    }
+    if !has_https {
+        if let Some(p) = https_proxy {
+            cmd.env("HTTPS_PROXY", &p).env("https_proxy", &p);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn detect_windows_system_proxy() -> Option<(Option<String>, Option<String>)> {
+    use std::os::windows::process::CommandExt;
+
+    let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings";
+    let enabled_out = std::process::Command::new("reg.exe")
+        .args(["query", key, "/v", "ProxyEnable"])
+        .stdin(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    if !enabled_out.status.success() {
+        return None;
+    }
+    let enabled_text = String::from_utf8_lossy(&enabled_out.stdout);
+    if !enabled_text.contains("0x1") {
+        return None;
+    }
+
+    let server_out = std::process::Command::new("reg.exe")
+        .args(["query", key, "/v", "ProxyServer"])
+        .stdin(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    if !server_out.status.success() {
+        return None;
+    }
+    let server_text = String::from_utf8_lossy(&server_out.stdout);
+    let raw_value = server_text
+        .lines()
+        .find(|line| line.contains("ProxyServer"))
+        .and_then(|line| line.split("REG_SZ").nth(1))
+        .map(str::trim)?;
+
+    parse_windows_proxy_server(raw_value)
+}
+
+#[cfg(windows)]
+fn parse_windows_proxy_server(raw: &str) -> Option<(Option<String>, Option<String>)> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+
+    let normalize = |addr: &str| -> String {
+        let a = addr.trim();
+        if a.contains("://") {
+            a.to_string()
+        } else {
+            format!("http://{a}")
+        }
+    };
+
+    if trimmed.contains('=') {
+        let mut http = None;
+        let mut https = None;
+        for part in trimmed.split(';') {
+            if let Some((scheme, addr)) = part.split_once('=') {
+                let s = scheme.trim().to_ascii_lowercase();
+                if s == "http" && !addr.trim().is_empty() {
+                    http = Some(normalize(addr));
+                } else if s == "https" && !addr.trim().is_empty() {
+                    https = Some(normalize(addr));
+                }
+            }
+        }
+        if http.is_none() && https.is_none() {
+            return None;
+        }
+        Some((http.clone().or_else(|| https.clone()), https.or(http)))
+    } else {
+        let url = normalize(trimmed);
+        Some((Some(url.clone()), Some(url)))
     }
 }
 
@@ -312,7 +417,7 @@ impl RewriteProvider for LocalCliProvider {
             prompt.user_prompt.trim()
         );
 
-        let (args, codex_output_file) = match self.kind {
+        let (args, stdin_payload, codex_output_file) = match self.kind {
             CliKind::Codex => {
                 let out_file = temp_dir.path().join("codex-last-message.txt");
                 let out_str = out_file.to_string_lossy().to_string();
@@ -326,23 +431,27 @@ impl RewriteProvider for LocalCliProvider {
                         "--no-subagents".to_string(),
                         "--color".to_string(),
                         "never".to_string(),
+                        "-c".to_string(),
+                        "model_reasoning_effort=low".to_string(),
                         "-o".to_string(),
                         out_str,
                         "-".to_string(),
                     ],
+                    combined_prompt,
                     Some(out_file),
                 )
             }
             CliKind::Agy => (
                 vec![
-                    "--print".to_string(),
                     "--output-format".to_string(),
                     "text".to_string(),
                     "--disable-slash-commands".to_string(),
-                    "--mode".to_string(),
-                    "plan".to_string(),
                     "--no-server".to_string(),
+                    "--effort".to_string(),
+                    "low".to_string(),
+                    format!("--print={combined_prompt}"),
                 ],
+                String::new(),
                 None,
             ),
             CliKind::Claude => (
@@ -351,9 +460,10 @@ impl RewriteProvider for LocalCliProvider {
                     "--output-format".to_string(),
                     "text".to_string(),
                     "--disable-slash-commands".to_string(),
-                    "--tools".to_string(),
-                    String::new(),
+                    "--disallowedTools".to_string(),
+                    "Bash,Edit,Write,MultiEdit,NotebookEdit,WebFetch,WebSearch".to_string(),
                 ],
+                combined_prompt,
                 None,
             ),
         };
@@ -362,7 +472,7 @@ impl RewriteProvider for LocalCliProvider {
             program,
             args,
             cwd: temp_dir.path().to_path_buf(),
-            stdin: combined_prompt,
+            stdin: stdin_payload,
             timeout: prompt.timeout,
         };
 

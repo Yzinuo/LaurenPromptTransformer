@@ -187,24 +187,29 @@ async fn codex_agy_and_claude_providers_invoke_readonly_headless_flags_in_isolat
     assert!(specs[0].args.iter().any(|a| a == "--ephemeral"));
     assert!(specs[0].args.iter().any(|a| a == "--no-subagents"));
     assert!(specs[0].args.windows(2).any(|w| w == ["--color", "never"]));
+    assert!(specs[0].args.windows(2).any(|w| w == ["-c", "model_reasoning_effort=low"]));
     assert_eq!(specs[0].args.last().map(String::as_str), Some("-"));
     assert!(specs[0].stdin.contains("修闪退"));
     assert_ne!(specs[0].cwd, std::env::current_dir().unwrap());
 
-    // Verify agy flags & stdin & isolated cwd
-    assert!(specs[1].args.iter().any(|a| a == "--print"));
+    // Verify agy attaches prompt to --print=<prompt> (so --output-format is not swallowed)
+    assert!(!specs[1].args.iter().any(|a| a == "--print"));
+    assert!(specs[1]
+        .args
+        .iter()
+        .any(|a| a.starts_with("--print=") && a.contains("加验证")));
     assert!(specs[1].args.windows(2).any(|w| w == ["--output-format", "text"]));
     assert!(specs[1].args.iter().any(|a| a == "--disable-slash-commands"));
-    assert!(specs[1].args.windows(2).any(|w| w == ["--mode", "plan"]));
+    assert!(specs[1].args.windows(2).any(|w| w == ["--effort", "low"]));
     assert!(specs[1].args.iter().any(|a| a == "--no-server"));
-    assert!(specs[1].stdin.contains("加验证"));
     assert_ne!(specs[1].cwd, std::env::current_dir().unwrap());
 
-    // Verify claude flags & stdin & isolated cwd
+    // Verify claude never passes empty "" args (dropped by Windows cmd.exe /C shims)
     assert!(specs[2].args.iter().any(|a| a == "--print"));
     assert!(specs[2].args.windows(2).any(|w| w == ["--output-format", "text"]));
     assert!(specs[2].args.iter().any(|a| a == "--disable-slash-commands"));
-    assert!(specs[2].args.windows(2).any(|w| w == ["--tools", ""]));
+    assert!(specs[2].args.iter().all(|a| !a.is_empty()));
+    assert!(specs[2].args.iter().any(|a| a == "--disallowedTools"));
     assert!(specs[2].stdin.contains("重构一下"));
     assert_ne!(specs[2].cwd, std::env::current_dir().unwrap());
 }

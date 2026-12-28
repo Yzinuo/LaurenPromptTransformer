@@ -2,7 +2,7 @@ use crate::types::{KnowledgeBase, PrincipleCard, PrincipleCollection};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 
-const BUILTIN_FIXTURE_JSON: &str = include_str!("../fixtures/sample-principles.json");
+const BUILTIN_KNOWLEDGE_JSON: &str = include_str!("../../../data/knowledge.json");
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
@@ -19,8 +19,8 @@ pub struct KnowledgeStore {
 
 impl KnowledgeStore {
     pub fn load_builtin() -> Self {
-        let builtin: KnowledgeBase = serde_json::from_str(BUILTIN_FIXTURE_JSON)
-            .expect("built-in sample-principles.json fixture must be valid");
+        let builtin: KnowledgeBase = serde_json::from_str(BUILTIN_KNOWLEDGE_JSON)
+            .expect("built-in data/knowledge.json must be valid");
         Self {
             builtin,
             custom: Vec::new(),

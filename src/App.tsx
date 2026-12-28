@@ -129,13 +129,22 @@ export function App({ gateway: providedGateway, windowBridge: providedBridge }: 
       ]);
       if (!active) return;
 
-      setSettings(loadedSettings);
+      const activeAvailable = detectedProviders.some(
+        (p) => p.id === loadedSettings.active_provider && p.available,
+      );
+      const firstReady = detectedProviders.find((p) => p.available);
+      const effectiveSettings =
+        !activeAvailable && firstReady
+          ? { ...loadedSettings, active_provider: firstReady.id }
+          : loadedSettings;
+
+      setSettings(effectiveSettings);
       setProviders(detectedProviders);
       setPrinciples(collection.principles);
       setCustomPrincipleCount(collection.custom_count);
       setHistory(loadedHistory);
 
-      const anyAvailable = detectedProviders.some((p) => p.available);
+      const anyAvailable = Boolean(firstReady);
       if (!anyAvailable && collection.demo_examples.length > 0) {
         setResult(hydrateDemoResult(collection.demo_examples[0], collection.principles));
       }
