@@ -1,0 +1,1040 @@
+{
+  "schema_version": "1.0",
+  "author": "Lauren Tan (@poteto)",
+  "updated_at": "2026-12-28",
+  "principles": [
+    {
+      "id": "LT-01",
+      "title": "Trace the first fault",
+      "title_zh": "找到最早出错的地方",
+      "core_idea": "先复现，再沿状态变化找到首次偏离预期的决策。",
+      "rewrite_rule": "要求记录触发步骤和关键状态，沿调用链回查首次错误，判断哪些入口共享这一根因。",
+      "trigger_scenarios": [
+        "bugfix",
+        "debugging"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Fix Root Causes",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-fix-root-causes/SKILL.md",
+      "quote": "Trace each symptom back to the first place the system went wrong",
+      "quote_zh": "把每个症状追溯到系统最初出错的位置。"
+    },
+    {
+      "id": "LT-02",
+      "title": "Make the bug executable",
+      "title_zh": "让回归用例先失败",
+      "core_idea": "有低成本测试入口时，先证明检查能捕获故障。",
+      "rewrite_rule": "要求先跑最小复现并确认失败原因，修复后重跑同一用例；测试代价过高时保留可重复的验证命令。",
+      "trigger_scenarios": [
+        "bugfix",
+        "regression",
+        "tdd"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · TDD Bug Fix",
+      "source_date": "2026-09-23",
+      "source_url": "https://github.com/cursor/plugins/blob/b0b9c7a0baf8b6aa1d00bf77d4101e577d4ba411/pstack/skills/tdd/SKILL.md",
+      "quote": "make the broken behavior executable before changing production code",
+      "quote_zh": "改生产代码前，先把错误行为变成可执行的检查。"
+    },
+    {
+      "id": "LT-03",
+      "title": "Test visible behavior",
+      "title_zh": "测试可观察行为",
+      "core_idea": "用户能看到的返回值、错误和副作用决定测试应断言什么。",
+      "rewrite_rule": "把测试目标写成公开接口的输入和可观察结果，允许内部实现自由调整。",
+      "trigger_scenarios": [
+        "testing",
+        "refactor",
+        "regression"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Test Behavior, Not Implementation",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-test-behavior-not-implementation/SKILL.md",
+      "quote": "Assert what the code's users can observe",
+      "quote_zh": "对代码使用者能够观察到的行为做断言。"
+    },
+    {
+      "id": "LT-04",
+      "title": "Challenge shared assumptions",
+      "title_zh": "连续失败后检验共同假设",
+      "core_idea": "多次修补都卡在同一步时，应单独验证这些方案共有的前提。",
+      "rewrite_rule": "若两种修法都未通过同一检查，列出共同假设，用独立探针验证后再选择下一步。",
+      "trigger_scenarios": [
+        "debugging",
+        "recovery"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Attack the Premise",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-attack-the-premise/SKILL.md",
+      "quote": "Write the premise down and test it directly",
+      "quote_zh": "写下前提，直接测试它。"
+    },
+    {
+      "id": "LT-05",
+      "title": "Make retries safe",
+      "title_zh": "让中断后的重试安全",
+      "core_idea": "重复执行或从半成品恢复，都应收敛到同一目标状态。",
+      "rewrite_rule": "要求读取实际进度，只补缺失步骤，并模拟中途退出后重跑，检查重复副作用。",
+      "trigger_scenarios": [
+        "retry",
+        "migration",
+        "recovery"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Make Operations Idempotent",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-make-operations-idempotent/SKILL.md",
+      "quote": "Converge to the same end state regardless of partial prior runs.",
+      "quote_zh": "无论先前执行到哪一步，最终状态都应一致。"
+    },
+    {
+      "id": "LT-06",
+      "title": "Sequence verifiable units",
+      "title_zh": "逐步交付可验证的小改动",
+      "core_idea": "把迁移分成可独立检查的步骤，每步通过后再推进。",
+      "rewrite_rule": "先给出小批次顺序和各自的验收命令，检查失败就停在当前批定位问题。",
+      "trigger_scenarios": [
+        "planning",
+        "migration",
+        "refactor"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Sequence work into verifiable units",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-sequence-verifiable-units/SKILL.md",
+      "quote": "check each before the next",
+      "quote_zh": "进入下一步前逐项验证。"
+    },
+    {
+      "id": "LT-07",
+      "title": "Validate at the edge",
+      "title_zh": "把校验放在系统边界",
+      "core_idea": "外部数据进入系统时就应收窄类型并处理错误。",
+      "rewrite_rule": "明确 CLI、网络或配置的输入边界，要求入口校验后把领域类型交给内部逻辑。",
+      "trigger_scenarios": [
+        "architecture",
+        "validation",
+        "api"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Boundary Discipline",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-boundary-discipline/SKILL.md",
+      "quote": "Concentrate guards at system boundaries",
+      "quote_zh": "把防护集中在系统边界。"
+    },
+    {
+      "id": "LT-08",
+      "title": "Check the noise floor",
+      "title_zh": "先看测量噪声",
+      "core_idea": "当多次运行的波动大于收益，数字不足以支持优化结论。",
+      "rewrite_rule": "写清会改变决策的指标，在同一负载下重复测量基线与改动版，报告波动范围。",
+      "trigger_scenarios": [
+        "performance",
+        "benchmark",
+        "eval"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Explain the Number",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-explain-the-number/SKILL.md",
+      "quote": "Stop when the run-to-run spread is larger than the effect.",
+      "quote_zh": "运行间波动超过改动效果时应停下来。"
+    },
+    {
+      "id": "LT-09",
+      "title": "Bound the main context",
+      "title_zh": "控制主线程上下文",
+      "core_idea": "把大批原始材料留给分任务，主线程只保留决策所需的摘要。",
+      "rewrite_rule": "按目录或数据源分派检索，要求返回结论、证据位置和未决问题，避免整份日志回填。",
+      "trigger_scenarios": [
+        "context",
+        "research",
+        "multi-agent"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Guard the Context Window",
+      "source_date": "2026-10-12",
+      "source_url": "https://github.com/cursor/plugins/blob/08bd59b37834550f5e8fa0bb5e8852204a7534cf/pstack/skills/principle-guard-the-context-window/SKILL.md",
+      "quote": "keep summaries in the main thread, not raw payloads",
+      "quote_zh": "主线程保留摘要，原始材料留在外部。"
+    },
+    {
+      "id": "LT-10",
+      "title": "Isolate parallel writes",
+      "title_zh": "隔离并行写入",
+      "core_idea": "并行工作需要明确各自可写的产物。",
+      "rewrite_rule": "为每个 Agent 指定独立输出位置和交付边界，由一个汇总步骤处理重叠或矛盾。",
+      "trigger_scenarios": [
+        "multi-agent",
+        "parallel",
+        "planning"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Swarm",
+      "source_date": "2026-11-16",
+      "source_url": "https://github.com/cursor/plugins/blob/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/swarm/SKILL.md",
+      "quote": "Give each worker its own writable output when it writes.",
+      "quote_zh": "每位执行者写入各自独立的输出。"
+    },
+    {
+      "id": "LT-11",
+      "title": "Compare independent candidates",
+      "title_zh": "比较并组合独立方案",
+      "core_idea": "对难以定型的任务，让多个候选完成同一目标，再选优组合。",
+      "rewrite_rule": "给候选相同验收标准，独立产出后交叉评估，选定底稿并验证吸收其他方案优点后的结果。",
+      "trigger_scenarios": [
+        "multi-agent",
+        "design",
+        "exploration"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Arena",
+      "source_date": "2026-11-19",
+      "source_url": "https://github.com/cursor/plugins/blob/dd24b6707267cd89c6621c4efc6fa91a1d0666ec/pstack/skills/arena/SKILL.md",
+      "quote": "pick a base, graft the strongest parts of the losers into it",
+      "quote_zh": "选定底稿，把其余候选最强的部分移植进来。"
+    },
+    {
+      "id": "LT-12",
+      "title": "Probe downstream risk",
+      "title_zh": "检查改动之外的影响",
+      "core_idea": "小改动也可能破坏远处调用方，需用真实执行验证安全前提。",
+      "rewrite_rule": "让评审追踪依赖此行为的其他模块，挑出风险最高的调用路径实际运行并报告结果。",
+      "trigger_scenarios": [
+        "review",
+        "regression",
+        "impact"
+      ],
+      "source_type": "blog",
+      "source_name": "pstack · Blast radius",
+      "source_date": "2026-11-15",
+      "source_url": "https://github.com/cursor/plugins/blob/bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7/pstack/skills/blast-radius/SKILL.md",
+      "quote": "Find what a change breaks somewhere else",
+      "quote_zh": "找出改动在其他位置引发的破坏。"
+    },
+    {
+      "id": "LT-13",
+      "title": "Recover design intent",
+      "title_zh": "查清历史设计动机",
+      "core_idea": "理解原有约束需要结合历史证据和当前执行路径。",
+      "rewrite_rule": "改动旧逻辑前先追踪运行路径，再查相关提交和 PR 讨论，区分仍生效的约束与历史偶然。",
+      "trigger_scenarios": [
+        "research",
+        "legacy",
+        "architecture"
+      ],
+      "source_type": "blog",
+      "source_name": "The Complete Guide to pstack Pt. 2",
+      "source_date": "2026-09-09",
+      "source_url": "https://x.com/poteto/status/2097732320606507506",
+      "quote": "Code tells you what happens. It rarely tells you why",
+      "quote_zh": "代码能说明发生了什么，往往解释不了背后的原因。"
+    },
+    {
+      "id": "LT-14",
+      "title": "Design from usage",
+      "title_zh": "从调用示例推导接口",
+      "core_idea": "共享库可以先写给调用者看的使用说明，再推导内部架构。",
+      "rewrite_rule": "先写一个最小 README 用例，明确调用、返回和错误，再据此设计共享接口。",
+      "trigger_scenarios": [
+        "planning",
+        "api",
+        "library"
+      ],
+      "source_type": "blog",
+      "source_name": "The Complete Guide to pstack Pt. 2",
+      "source_date": "2026-09-09",
+      "source_url": "https://x.com/poteto/status/2097732320606507506",
+      "quote": "start with describing the APIs to a hypothetical user",
+      "quote_zh": "先向假想用户描述 API 的用法。"
+    },
+    {
+      "id": "LT-15",
+      "title": "Map user journeys",
+      "title_zh": "建立可搜索的功能地图",
+      "core_idea": "把用户看到的功能名、用途和到达路径连在一起，让 Agent 能找到验证入口。",
+      "rewrite_rule": "要求按用户视角标出功能入口、操作路径与成功信号，复用已有功能地图并补齐缺口。",
+      "trigger_scenarios": [
+        "ui",
+        "verification",
+        "context"
+      ],
+      "source_type": "blog",
+      "source_name": "The Complete Guide to pstack Pt. 1",
+      "source_date": "2026-08-31",
+      "source_url": "https://x.com/poteto/status/2094457600259842065",
+      "quote": "how to get to it from a user's perspective",
+      "quote_zh": "从用户角度说明如何进入该功能。"
+    },
+    {
+      "id": "LT-16",
+      "title": "Give each stage a stop condition",
+      "title_zh": "每一阶段都能叫停",
+      "core_idea": "自动化流程中的分诊、复现和修复都可以给出有依据的停止结论。",
+      "rewrite_rule": "为各阶段写明继续条件。若属于预期行为、无法复现或改动风险过大，停止并报告证据。",
+      "trigger_scenarios": [
+        "automation",
+        "triage",
+        "recovery"
+      ],
+      "source_type": "blog",
+      "source_name": "Loops You Can Trust",
+      "source_date": "2026-06-24",
+      "source_url": "https://x.com/poteto/status/2069824386283319343",
+      "quote": "every stage can stop the line",
+      "quote_zh": "每个阶段都可以叫停整个流程。"
+    },
+    {
+      "id": "LT-17",
+      "title": "Automate mechanical steps",
+      "title_zh": "固定可重复执行的步骤",
+      "core_idea": "可确定执行的部分适合脚本，假设选择与证据解读留给 Agent。",
+      "rewrite_rule": "要求把重复采集和校验封装成可重跑命令，明确哪些结果仍需判断。",
+      "trigger_scenarios": [
+        "automation",
+        "tooling",
+        "verification"
+      ],
+      "source_type": "blog",
+      "source_name": "Loops You Can Trust",
+      "source_date": "2026-06-24",
+      "source_url": "https://x.com/poteto/status/2069824386283319343",
+      "quote": "If a script can do it deterministically, use the script.",
+      "quote_zh": "能用脚本确定完成的步骤就交给脚本。"
+    },
+    {
+      "id": "LT-18",
+      "title": "Log consequential decisions",
+      "title_zh": "保留长任务的决策记录",
+      "core_idea": "长时间自主执行需要能追查关键决策、依据与结果。",
+      "rewrite_rule": "要求在重要分岔处追加简短记录，注明选择、理由、证据和结果，交付时标出未验证项。",
+      "trigger_scenarios": [
+        "autonomy",
+        "observability",
+        "review"
+      ],
+      "source_type": "blog",
+      "source_name": "Loops You Can Trust",
+      "source_date": "2026-06-24",
+      "source_url": "https://x.com/poteto/status/2069824386283319343",
+      "quote": "an append only decision log",
+      "quote_zh": "保留一份只追加的决策日志。"
+    },
+    {
+      "id": "LT-19",
+      "title": "Settle data contracts first",
+      "title_zh": "跨边界先定数据契约",
+      "core_idea": "跨函数协作前先确定类型与数据结构。",
+      "rewrite_rule": "要求两端实现前先给出共享数据模型、有效样本和失败形态，再据此分配实现。",
+      "trigger_scenarios": [
+        "architecture",
+        "planning",
+        "api"
+      ],
+      "source_type": "blog",
+      "source_name": "How I Use Cursor",
+      "source_date": "2026-05-25",
+      "source_url": "https://x.com/poteto/status/2058975157503570132",
+      "quote": "the types and data structures settled first",
+      "quote_zh": "先确定类型和数据结构。"
+    },
+    {
+      "id": "LT-20",
+      "title": "Exclude illegal states",
+      "title_zh": "用类型排除非法状态",
+      "core_idea": "类型系统可以让互相矛盾的状态组合无法构造。",
+      "rewrite_rule": "列出应禁止的状态组合，用类型区分合法分支，再验证错误组合会被拒绝。",
+      "trigger_scenarios": [
+        "architecture",
+        "types",
+        "state"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Types and feedback for agents",
+      "source_date": "2026-10-26",
+      "source_url": "https://x.com/poteto/status/2114626630429913383",
+      "quote": "make illegal states unrepresentable with types",
+      "quote_zh": "用类型让非法状态无法表达。"
+    },
+    {
+      "id": "LT-21",
+      "title": "Demand review evidence",
+      "title_zh": "用证据裁决评审意见",
+      "core_idea": "抽象对抗评审容易停留在细枝末节，实测或形式验证更有助于判断风险。",
+      "rewrite_rule": "要求对重要发现给出可运行的反例或明确违反的不变量，并将缺少证据的疑点单列。",
+      "trigger_scenarios": [
+        "review",
+        "verification",
+        "correctness"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Adversarial reviews and verification",
+      "source_date": "2026-11-03",
+      "source_url": "https://x.com/poteto/status/2117437607940681849",
+      "quote": "empirical combined with formal verification",
+      "quote_zh": "结合实证和形式验证。"
+    },
+    {
+      "id": "LT-22",
+      "title": "Ablate agent instructions",
+      "title_zh": "用对照实验筛选指令",
+      "core_idea": "指令是否值得占用上下文，可在同一任务上隔离变量并盲评。",
+      "rewrite_rule": "要求固定任务与评分规则，只替换待测指令，隐藏版本标签比较产物，按预设条件决定去留。",
+      "trigger_scenarios": [
+        "context",
+        "eval",
+        "prompting"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Audit unstructured agent-facing text",
+      "source_date": "2026-12-03",
+      "source_url": "https://x.com/poteto/status/2128595523787431957",
+      "quote": "Run a blinded ablation eval",
+      "quote_zh": "进行盲评消融实验。"
+    },
+    {
+      "id": "LT-23",
+      "title": "Bring back a demo",
+      "title_zh": "用可运行样例验证想法",
+      "core_idea": "小型演示可以让抽象想法变成可评估的结果。",
+      "rewrite_rule": "对范围内可逆的探索先做最小样例，交付运行步骤和可见效果，保留尚待决定的取舍。",
+      "trigger_scenarios": [
+        "prototype",
+        "exploration",
+        "autonomy"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Come back with a demo",
+      "source_date": "2026-11-14",
+      "source_url": "https://x.com/poteto/status/2121417335055831368",
+      "quote": "come back with a demo or something tangible",
+      "quote_zh": "带回演示或其他具体成果。"
+    },
+    {
+      "id": "LT-24",
+      "title": "Keep teams small",
+      "title_zh": "按需组建小型协作组",
+      "core_idea": "少数能力明确的 Agent 往往更容易管理。",
+      "rewrite_rule": "要求先列出确实需要独立处理的工作，再给每个角色分配明确职责和交接物。",
+      "trigger_scenarios": [
+        "multi-agent",
+        "planning"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Managing a bot team",
+      "source_date": "2026-10-31",
+      "source_url": "https://x.com/poteto/status/2116576229319233596",
+      "quote": "a few good bots can be more useful and easier to manage",
+      "quote_zh": "少量好用的机器人可能更有帮助，也更易管理。"
+    },
+    {
+      "id": "LT-25",
+      "title": "Check intent before execution",
+      "title_zh": "先复述要解决的问题",
+      "core_idea": "用自己的话复述目标，能尽早暴露 Agent 对需求的误解。",
+      "rewrite_rule": "任务含糊时要求先简述用户想得到的结果和边界，指出会影响方案的歧义。",
+      "trigger_scenarios": [
+        "planning",
+        "ambiguity",
+        "intent"
+      ],
+      "source_type": "podcast",
+      "source_name": "Latent Space · Deep Dive on Grok Bot 1.0 · 17:31",
+      "source_date": "2026-12-03",
+      "source_url": "https://latent.space/p/deep_dive_on_grok_bot_1_0_lauren_tan_matt_palmer_spacexsi/",
+      "quote": "repeat what you said back to you but in the agent's own words",
+      "quote_zh": "让 Agent 用自己的话复述你说的内容。"
+    },
+    {
+      "id": "LT-26",
+      "title": "Observe real execution",
+      "title_zh": "让 Agent 看见执行结果",
+      "core_idea": "Agent 需要像用户一样运行应用，并能自行采集调试信号。",
+      "rewrite_rule": "明确复现路径和要采集的轨迹、快照或日志，要求根据观测修正假设并重复验证。",
+      "trigger_scenarios": [
+        "verification",
+        "performance",
+        "observability"
+      ],
+      "source_type": "interview",
+      "source_name": "Matt Pocock · LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX · 16:14",
+      "source_date": "2026-10-02",
+      "source_url": "https://www.youtube.com/watch?v=MN9dGgmLyso&t=974s",
+      "quote": "interact with it like a normal human user would",
+      "quote_zh": "像普通用户一样实际操作应用。"
+    },
+    {
+      "id": "LT-27",
+      "title": "Encode context in paths",
+      "title_zh": "让路径携带约束信息",
+      "core_idea": "文件名和目录可以把执行环境暴露给 Agent 与静态检查工具。",
+      "rewrite_rule": "对跨运行环境的模块采用可识别的路径约定，用导入检查拦截跨界依赖。",
+      "trigger_scenarios": [
+        "architecture",
+        "lint",
+        "context"
+      ],
+      "source_type": "podcast",
+      "source_name": "Syntax #1064 · Stop writing markdown for your AI · 14:48",
+      "source_date": "2026-12-16",
+      "source_url": "https://syntax.fm/show/1064/stop-writing-markdown-for-your-ai",
+      "quote": "the context is in the file path",
+      "quote_zh": "上下文信息可以放在文件路径里。"
+    },
+    {
+      "id": "LT-28",
+      "title": "Encode recurring corrections",
+      "title_zh": "把反复纠错写成检查",
+      "core_idea": "经常需要人提醒的约束，适合固化成确定性检查。",
+      "rewrite_rule": "找出反复出现的评审意见，把可判定的部分写成 lint 或测试，并用违规样例验证。",
+      "trigger_scenarios": [
+        "guardrails",
+        "review",
+        "lint"
+      ],
+      "source_type": "interview",
+      "source_name": "AI Engineer CODE · All Code Is Slop (Except Mine) · 03:13",
+      "source_date": "2026-11-14",
+      "source_url": "https://www.youtube.com/watch?v=O_zcc6Xl12g&t=193s",
+      "quote": "make that a deterministic check",
+      "quote_zh": "把这条纠正转为确定性检查。"
+    },
+    {
+      "id": "LT-29",
+      "title": "Make lint failures actionable",
+      "title_zh": "让报错指向修复方法",
+      "core_idea": "护栏的报错应帮助 Agent 定位并解决根因。",
+      "rewrite_rule": "为检查失败提供具体位置、被违反的约束与正确修复方向，验证错误信息能指导下一步。",
+      "trigger_scenarios": [
+        "guardrails",
+        "diagnostics",
+        "lint"
+      ],
+      "source_type": "interview",
+      "source_name": "AI Engineer CODE · All Code Is Slop (Except Mine) · 08:58",
+      "source_date": "2026-11-14",
+      "source_url": "https://www.youtube.com/watch?v=O_zcc6Xl12g&t=538s",
+      "quote": "very helpful error messages telling the agent to fix the root cause",
+      "quote_zh": "用有帮助的报错提示 Agent 修复根因。"
+    },
+    {
+      "id": "LT-30",
+      "title": "Validate before scaling",
+      "title_zh": "先验证单次执行质量",
+      "core_idea": "自动化会放大原流程的质量问题。",
+      "rewrite_rule": "要求先在一个真实任务上验证从执行到验收的完整流程，满足质量条件后才扩大并发。",
+      "trigger_scenarios": [
+        "automation",
+        "verification",
+        "multi-agent"
+      ],
+      "source_type": "interview",
+      "source_name": "AI Engineer CODE · All Code Is Slop (Except Mine) · 15:35",
+      "source_date": "2026-11-14",
+      "source_url": "https://www.youtube.com/watch?v=O_zcc6Xl12g&t=935s",
+      "quote": "automating that loop just produces more slop",
+      "quote_zh": "把低质量流程自动化，只会产生更多低质量结果。"
+    },
+    {
+      "id": "LT-31",
+      "title": "Front-load essential context",
+      "title_zh": "先交代必要上下文",
+      "core_idea": "执行前就给出影响方向的背景和约束，可以减少后续纠偏。",
+      "rewrite_rule": "先写明现有行为、目标和不可破坏的约束，要求查证缺失背景，避免编造前提。",
+      "trigger_scenarios": [
+        "context",
+        "planning"
+      ],
+      "source_type": "blog",
+      "source_name": "deepcoding",
+      "source_date": "2026-01-22",
+      "source_url": "https://x.com/poteto/status/2014257661035094246",
+      "quote": "you start with context and guidance first",
+      "quote_zh": "先提供上下文和指导。"
+    },
+    {
+      "id": "LT-32",
+      "title": "Generalize bugs into properties",
+      "title_zh": "从旧缺陷提炼通用性质",
+      "core_idea": "历史缺陷可以揭示跨输入都必须成立的性质。",
+      "rewrite_rule": "从已知失败中提炼不变量，生成边界输入寻找反例，把最小失败样本留作回归用例。",
+      "trigger_scenarios": [
+        "regression",
+        "testing",
+        "property-based"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Ambitious prompts for property tests",
+      "source_date": "2026-11-28",
+      "source_url": "https://x.com/poteto/status/2126754224843473374",
+      "quote": "turn every bug we've ever fixed into a property test",
+      "quote_zh": "将历史缺陷转成属性测试。"
+    },
+    {
+      "id": "LT-33",
+      "title": "Name the missing concept",
+      "title_zh": "找准描述需求的术语",
+      "core_idea": "知道现象对应的专业词汇，更容易提出精确要求。",
+      "rewrite_rule": "若用户只描述模糊体验，用具体操作区分可能对应的概念，保留未确定之处。",
+      "trigger_scenarios": [
+        "ambiguity",
+        "design",
+        "ux"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Vocabulary and imagination",
+      "source_date": "2026-12-02",
+      "source_url": "https://x.com/poteto/status/2128224903812006072",
+      "quote": "learn new words. you can only ask for what you can imagine",
+      "quote_zh": "学习新词，能想象到的东西才说得出来。"
+    },
+    {
+      "id": "LT-34",
+      "title": "Model the state machine",
+      "title_zh": "抽象出状态迁移",
+      "core_idea": "状态机模型能帮助发现正常流程中难遇到的错误。",
+      "rewrite_rule": "列出关键状态、事件和迁移规则，用小模型探索并发交错或异常路径并给出反例轨迹。",
+      "trigger_scenarios": [
+        "state",
+        "concurrency",
+        "verification"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Statechart and formal verification",
+      "source_date": "2026-10-29",
+      "source_url": "https://x.com/poteto/status/2115880102601101414",
+      "quote": "abstractly model state machines and distributed systems to find bugs",
+      "quote_zh": "通过抽象建模发现状态机与分布式系统的缺陷。"
+    },
+    {
+      "id": "LT-35",
+      "title": "Design the easy path",
+      "title_zh": "让正确用法最省事",
+      "core_idea": "Agent 倾向于模仿现有代码，默认路径会影响后续实现。",
+      "rewrite_rule": "检查最容易被照抄的入口和示例，把正确行为做成默认值，减少调用方的额外步骤。",
+      "trigger_scenarios": [
+        "architecture",
+        "api",
+        "guardrails"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Building trust in agent work",
+      "source_date": "2026-10-16",
+      "source_url": "https://x.com/poteto/status/2111133080526495985",
+      "quote": "make the easy thing the right thing",
+      "quote_zh": "让最容易做的事恰好是正确做法。"
+    },
+    {
+      "id": "LT-36",
+      "title": "Avoid contagious workarounds",
+      "title_zh": "避免变通补丁扩散",
+      "core_idea": "局部绕过可能被下一个 Agent 当作先例。",
+      "rewrite_rule": "发现临时补丁时检查是否已有同类复制，要求修复共同缺陷并说明仍需保留的兼容行为。",
+      "trigger_scenarios": [
+        "bugfix",
+        "legacy",
+        "review"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Quick fixes considered harmful",
+      "source_date": "2026-11-14",
+      "source_url": "https://x.com/poteto/status/2121646643124809848",
+      "quote": "that pattern being copied by the next agent",
+      "quote_zh": "下一个 Agent 可能会照搬这种模式。"
+    },
+    {
+      "id": "LT-37",
+      "title": "Summarize the delta",
+      "title_zh": "交接只讲新增进展",
+      "core_idea": "多项目切换时，最有用的是上次沟通后的变化和待决事项。",
+      "rewrite_rule": "从上次交接点开始汇总新增证据和阻塞项，给待决问题附上做决定所需的最少背景。",
+      "trigger_scenarios": [
+        "handoff",
+        "context",
+        "multi-agent"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Catching up across parallel projects",
+      "source_date": "2026-10-10",
+      "source_url": "https://x.com/poteto/status/2109024196760305861",
+      "quote": "catch me up on everything since my last message",
+      "quote_zh": "补齐自上条消息以来的进展。"
+    },
+    {
+      "id": "LT-38",
+      "title": "Wake on events",
+      "title_zh": "让事件触发自动化",
+      "core_idea": "工作只在特定变化发生时才有意义，就可以按事件唤醒。",
+      "rewrite_rule": "指定触发事件和筛选条件，演示相关事件触发一次、无关事件无需处理。",
+      "trigger_scenarios": [
+        "automation",
+        "events"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Event-based routines",
+      "source_date": "2026-12-01",
+      "source_url": "https://x.com/poteto/status/2127826975704088770",
+      "quote": "convert your routines to event based ones",
+      "quote_zh": "把例行任务改成事件驱动。"
+    },
+    {
+      "id": "LT-39",
+      "title": "State proof limits",
+      "title_zh": "写明证明的适用范围",
+      "core_idea": "形式证明的结论受规格和假设限制。",
+      "rewrite_rule": "列出模型前提、已证明的性质及模型外的行为，再用实际用例检验规格是否符合用户预期。",
+      "trigger_scenarios": [
+        "formal",
+        "verification",
+        "correctness"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Limits of formal methods",
+      "source_date": "2026-11-05",
+      "source_url": "https://x.com/poteto/status/2118416074601545968",
+      "quote": "it matches the spec under certain assumptions",
+      "quote_zh": "符合规格的结论取决于特定假设。"
+    },
+    {
+      "id": "LT-40",
+      "title": "Mix directed and random QA",
+      "title_zh": "结合定向与随机操作",
+      "core_idea": "候选版本既要覆盖预定路径，也要尝试意料之外的操作顺序。",
+      "rewrite_rule": "在测试构建上跑关键用户路径，再随机组合操作，保留失败步骤供分诊复现。",
+      "trigger_scenarios": [
+        "release",
+        "ui",
+        "fuzzing"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Automating release and QA",
+      "source_date": "2026-10-06",
+      "source_url": "https://x.com/poteto/status/2107527180263829827",
+      "quote": "clicking things randomly to see what breaks",
+      "quote_zh": "随机点击，看看哪里会出错。"
+    },
+    {
+      "id": "LT-41",
+      "title": "Maintain verification tools",
+      "title_zh": "随产品更新验证工具",
+      "core_idea": "界面和功能会变，验证入口也需要维护。",
+      "rewrite_rule": "对照最近改动核查功能地图和自动化脚本，修正过期路径后在当前版本重跑。",
+      "trigger_scenarios": [
+        "maintenance",
+        "verification",
+        "ui"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Maintaining verification skills",
+      "source_date": "2026-07-30",
+      "source_url": "https://x.com/poteto/status/2082874054483255805",
+      "quote": "check your app for changes and keep your feature map up to date",
+      "quote_zh": "检查应用变化，保持功能地图最新。"
+    },
+    {
+      "id": "LT-42",
+      "title": "Isolate runtime environments",
+      "title_zh": "隔离并行运行环境",
+      "core_idea": "每个执行者有独立运行环境，才能分别操作界面并采集证据。",
+      "rewrite_rule": "并发实测时为各任务分配独立实例和数据目录，分别记录截图或录像，标明对应版本。",
+      "trigger_scenarios": [
+        "parallel",
+        "multi-agent",
+        "ui"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Cloud agents and worktrees",
+      "source_date": "2026-08-13",
+      "source_url": "https://x.com/poteto/status/2087977008253071816",
+      "quote": "all with their own computer",
+      "quote_zh": "每个 Agent 都有自己的计算机。"
+    },
+    {
+      "id": "LT-43",
+      "title": "Watch patterns across PRs",
+      "title_zh": "跨 PR 识别重复问题",
+      "core_idea": "观察改动流可以发现单次评审看不到的重复封装和规则绕过。",
+      "rewrite_rule": "抽查近期合并记录，按重复实现或检查豁免归类，优先处理频繁出现且有共同原因的问题。",
+      "trigger_scenarios": [
+        "maintenance",
+        "review",
+        "lint"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Every team needs a gardener",
+      "source_date": "2026-08-20",
+      "source_url": "https://x.com/poteto/status/2090546476464451907",
+      "quote": "watching the stream of PRs",
+      "quote_zh": "持续关注进入代码库的 PR。"
+    },
+    {
+      "id": "LT-44",
+      "title": "Observe before adding skills",
+      "title_zh": "观察失败后再加技能",
+      "core_idea": "先看最简单的工作流会在哪里失败，再决定需要补充什么能力。",
+      "rewrite_rule": "从无附加指令的基线开始，记录真实失败，对重复出现的步骤再考虑提炼技能或检查。",
+      "trigger_scenarios": [
+        "prompting",
+        "eval",
+        "tooling"
+      ],
+      "source_type": "tweet",
+      "source_name": "@poteto · Start with nothing",
+      "source_date": "2026-06-12",
+      "source_url": "https://x.com/poteto/status/2065261102888575028",
+      "quote": "just prompt and observe the failure modes",
+      "quote_zh": "先直接提需求，观察失败模式。"
+    },
+    {
+      "id": "LT-45",
+      "title": "Teach exceptions by example",
+      "title_zh": "用例外教会工作流",
+      "core_idea": "少量真实例外有助于发现尚未说清的业务判断。",
+      "rewrite_rule": "给出正常样本和一个曾经出错的案例，要求先演示如何判断，标明哪些情形需人工介入。",
+      "trigger_scenarios": [
+        "automation",
+        "planning",
+        "edge-cases"
+      ],
+      "source_type": "blog",
+      "source_name": "Automate Anything with Grok Bot",
+      "source_date": "2026-11-18",
+      "source_url": "https://x.com/poteto/status/2123159537016533493",
+      "quote": "Start with a few real examples",
+      "quote_zh": "从少量真实样例开始。"
+    },
+    {
+      "id": "LT-46",
+      "title": "Inspect the artifact",
+      "title_zh": "评审真实交付物",
+      "core_idea": "已有可靠检查时，人工评审可以把注意力集中在产物和用户体验上。",
+      "rewrite_rule": "在自动检查结果之外，要求展示本次变更的实际产物，并对照用户目标说明差异。",
+      "trigger_scenarios": [
+        "review",
+        "ui",
+        "verification"
+      ],
+      "source_type": "podcast",
+      "source_name": "Y Combinator · The Rise Of AI Coworkers · 26:29",
+      "source_date": "2026-11-14",
+      "source_url": "https://www.youtube.com/watch?v=y1-9yeYLJUo&t=1589s",
+      "quote": "we just looked at the, the artifacts that came out of it",
+      "quote_zh": "我们查看了实际产物。"
+    },
+    {
+      "id": "LT-47",
+      "title": "Calibrate delegation",
+      "title_zh": "观察过程再决定授权范围",
+      "core_idea": "对 Agent 的信任取决于任务和已观察到的执行表现。",
+      "rewrite_rule": "先观察一次代表性任务，标出可靠步骤和需要人判断的节点，再界定哪些动作可以委派。",
+      "trigger_scenarios": [
+        "autonomy",
+        "risk",
+        "planning"
+      ],
+      "source_type": "interview",
+      "source_name": "Peter Yang · We Built Grok Bot. Here Are Our 14 Best Bots · 00:26",
+      "source_date": "2026-09-27",
+      "source_url": "https://www.youtube.com/watch?v=xZ5TEaleUdg&t=26s",
+      "quote": "observe the bot or agent doing the work",
+      "quote_zh": "观察机器人或 Agent 实际工作的过程。"
+    },
+    {
+      "id": "LT-48",
+      "title": "Version stable workflows",
+      "title_zh": "给稳定流程做版本管理",
+      "core_idea": "反复使用的稳定操作可以移出会话，作为可维护的技能保存。",
+      "rewrite_rule": "把已验证且反复执行的流程整理成版本化技能，明确输入和验收方法，在新会话中复测。",
+      "trigger_scenarios": [
+        "context",
+        "skills",
+        "maintenance"
+      ],
+      "source_type": "interview",
+      "source_name": "Matt Palmer · Grok Bot Q&A with Lauren Tan · 18:40",
+      "source_date": "2026-11-20",
+      "source_url": "https://www.youtube.com/watch?v=doLKqG8TefU&t=1120s",
+      "quote": "moved that out of the context window into its own truth",
+      "quote_zh": "把稳定信息移出上下文窗口，给它独立的依据。"
+    },
+    {
+      "id": "LT-49",
+      "title": "Route feedback to fixes",
+      "title_zh": "把反馈接到修复流程",
+      "core_idea": "反馈可以触发调查和修复，保留人对变更的评审。",
+      "rewrite_rule": "明确从哪条用户反馈启动调查，复现后提交候选修复供检查，关联原报告与验证结果。",
+      "trigger_scenarios": [
+        "automation",
+        "bugfix",
+        "triage"
+      ],
+      "source_type": "interview",
+      "source_name": "MTS · Are Agents About to Replace Software Engineering? · 12:42",
+      "source_date": "2026-08-13",
+      "source_url": "https://www.youtube.com/watch?v=A63sedG-p5Q&t=762s",
+      "quote": "my bots are automatically going off and fixing them for me",
+      "quote_zh": "机器人会自动着手修复反馈中的问题。"
+    },
+    {
+      "id": "LT-50",
+      "title": "Count review cost",
+      "title_zh": "把审查与返工计入成本",
+      "core_idea": "节省的编码时间可能被审查和反复纠错抵消。",
+      "rewrite_rule": "评估工作流时同时记录实现、审查和返工的时间，比较达到相同验收标准的总成本。",
+      "trigger_scenarios": [
+        "eval",
+        "productivity",
+        "review"
+      ],
+      "source_type": "interview",
+      "source_name": "Perfology · How a SpaceX AI Engineer Builds a Team of AI Agents · 00:48",
+      "source_date": "2026-09-26",
+      "source_url": "https://www.youtube.com/watch?v=7jeWwLvx0F0&t=48s",
+      "quote": "spending more time reviewing what the AI did",
+      "quote_zh": "花更多时间检查 AI 做出的改动。"
+    },
+    {
+      "id": "LT-51",
+      "title": "Remove manual feedback relays",
+      "title_zh": "减少人工转述验证结果",
+      "core_idea": "每轮验证都要人复制报错或截图，会限制自主迭代。",
+      "rewrite_rule": "给 Agent 明确可自行读取的失败信号和重跑入口，要求根据结果迭代，卡住时带证据报告。",
+      "trigger_scenarios": [
+        "autonomy",
+        "verification",
+        "debugging"
+      ],
+      "source_type": "interview",
+      "source_name": "Lauren Tan XAi Grokbot · YouTube 录播 · 10:40",
+      "source_date": "2026-08-25",
+      "source_url": "https://www.youtube.com/watch?v=Cmoh-yR-usA&t=640s",
+      "quote": "you are the verifier, right?",
+      "quote_zh": "验证工作落到了你身上。"
+    }
+  ],
+  "demo_examples": [
+    {
+      "raw_prompt": "帮我精简一下 AGENTS.md",
+      "headline": "用实测决定哪些指令值得保留。",
+      "body": "选两个常见开发任务，固定验收标准，只改变指令内容。对比原版和精简版的匿名产物，把反复出现且可自动判断的错误转成检查。",
+      "highlights": [
+        "验收标准",
+        "匿名产物"
+      ],
+      "references": [
+        {
+          "id": "LT-22",
+          "reason": "只调整指令并盲评产物，判断精简的影响。"
+        },
+        {
+          "id": "LT-28",
+          "reason": "把重复纠错变成可执行的检查。"
+        }
+      ]
+    },
+    {
+      "raw_prompt": "修一下点保存就闪退的问题",
+      "headline": "修复保存时的闪退，并防止它再次发生。",
+      "body": "复现闪退，沿保存路径找出状态最早出错的位置。先用回归测试捕获这次失败，修复后重跑同一测试，再检查共享这段逻辑的入口。",
+      "highlights": [
+        "最早出错的位置",
+        "回归测试"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "沿保存路径追溯首次状态异常。"
+        },
+        {
+          "id": "LT-02",
+          "reason": "用同一用例证明缺陷可复现且修复有效。"
+        }
+      ]
+    },
+    {
+      "raw_prompt": "列表滚动太卡了",
+      "headline": "找出列表滚动掉帧的原因并验证改进。",
+      "body": "在固定数据量下重复同一段滚动，采集性能轨迹定位耗时路径。优化后按原步骤复测，报告帧耗时和波动范围，说明收益是否超过噪声。",
+      "highlights": [
+        "性能轨迹",
+        "波动范围"
+      ],
+      "references": [
+        {
+          "id": "LT-26",
+          "reason": "让 Agent 实际滚动并读取轨迹。"
+        },
+        {
+          "id": "LT-08",
+          "reason": "用多次运行的波动评估收益是否可信。"
+        }
+      ]
+    },
+    {
+      "raw_prompt": "把老数据迁到新表",
+      "headline": "让迁移能分批验证，也能从中断处安全恢复。",
+      "body": "先用一小批数据核对新旧记录，再按批迁移，每批校验通过后继续。模拟中途退出并重跑，确认没有遗漏或重复写入。",
+      "highlights": [
+        "按批迁移",
+        "重复写入"
+      ],
+      "references": [
+        {
+          "id": "LT-06",
+          "reason": "为每个批次设置独立验收条件。"
+        },
+        {
+          "id": "LT-05",
+          "reason": "模拟部分完成后的重试来验证幂等性。"
+        }
+      ]
+    },
+    {
+      "raw_prompt": "帮我看看这个 PR 有没有坑",
+      "headline": "检查这次改动会破坏哪些调用方。",
+      "body": "追踪受影响的入口，运行风险最高的调用路径。给每项发现附上可复现的反例或被违反的约束，单列尚未证实的风险。",
+      "highlights": [
+        "调用路径",
+        "可复现的反例"
+      ],
+      "references": [
+        {
+          "id": "LT-12",
+          "reason": "检查差异范围外的依赖方。"
+        },
+        {
+          "id": "LT-21",
+          "reason": "要求用证据区分真实问题和猜测。"
+        }
+      ]
+    },
+    {
+      "raw_prompt": "Automate bug triage",
+      "headline": "Build a triage loop that stops on inconclusive evidence.",
+      "body": "Run one real report through classification and reproduction before scaling up. Stop on expected behavior or a failed reproduction, and record the decision and its evidence.",
+      "highlights": [
+        "one real report",
+        "failed reproduction"
+      ],
+      "references": [
+        {
+          "id": "LT-30",
+          "reason": "Validate one complete run before increasing throughput."
+        },
+        {
+          "id": "LT-16",
+          "reason": "Keep inconclusive reports out of the fix queue."
+        },
+        {
+          "id": "LT-18",
+          "reason": "Preserve the evidence behind each decision."
+        }
+      ]
+    }
+  ]
+}
