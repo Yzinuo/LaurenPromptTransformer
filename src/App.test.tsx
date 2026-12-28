@@ -376,4 +376,40 @@ describe("TuringPrompt App (UI -> BackendGateway seam)", () => {
       language_mode: "en",
     });
   });
+
+  it("Slice 6 (Integration): auto-selects first available local CLI on first launch when API is unconfigured", async () => {
+    const user = userEvent.setup();
+    const gateway = new MockBackendGateway({
+      delayMs: 0,
+      settings: {
+        active_provider: "api",
+        api_preset: "deepseek",
+        api_key: "",
+      },
+      providers: [
+        { id: "api", label: "OpenAI 兼容 API", available: false, detail: "尚未配置 API Key" },
+        { id: "codex-cli", label: "Codex CLI", available: true, detail: "D:\\Codedev\\npm-global\\codex.cmd" },
+        { id: "agy-cli", label: "AGY CLI", available: true, detail: "C:\\Users\\Zane\\AppData\\Local\\agy\\bin\\agy.exe" },
+        { id: "claude-cli", label: "Claude CLI", available: false, detail: "未检测到 claude" },
+      ],
+    });
+
+    render(<App gateway={gateway} windowBridge={noopWindowBridge} />);
+
+    // Wait for bootstrap to complete, then type and submit immediately without touching Settings
+    const input = await screen.findByPlaceholderText("再来一句...");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /去配置/i })).not.toBeInTheDocument();
+    });
+
+    await user.type(input, "优化首页渲染性能{Enter}");
+
+    await waitFor(() => {
+      expect(gateway.rewriteCalls).toHaveLength(1);
+    });
+    expect(gateway.rewriteCalls[0]).toMatchObject({
+      raw_prompt: "优化首页渲染性能",
+      provider_id: "codex-cli",
+    });
+  });
 });

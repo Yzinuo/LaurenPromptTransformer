@@ -44,11 +44,16 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
-            // Apply Windows Acrylic frosted glass vibrancy on main window
+            // Apply Windows Acrylic frosted glass vibrancy and persisted pin state on main window
             if let Some(window) = app.get_webview_window("main") {
                 #[cfg(target_os = "windows")]
                 {
                     let _ = window_vibrancy::apply_acrylic(&window, Some((28, 24, 34, 175)));
+                }
+
+                let initial_pinned = app.state::<ShellState>().is_pinned();
+                if initial_pinned {
+                    let _ = window.set_always_on_top(true);
                 }
 
                 // Auto-hide when unfocused unless pinned

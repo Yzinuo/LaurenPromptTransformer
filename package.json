@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:contract": "node --test test/assets.test.mjs test/contract.test.mjs",
+    "test:all": "npm run test:contract && npm test",
     "test:watch": "vitest",
     "tauri": "tauri"
   },

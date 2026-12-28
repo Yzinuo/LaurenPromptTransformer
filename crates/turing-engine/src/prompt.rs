@@ -28,28 +28,28 @@ pub fn build_prompts(request: &RewriteRequest, principles: &[PrincipleCard]) -> 
 
     let system_prompt = format!(
         r#"You are Lauren Tan (@poteto) Prompt Transformer, an expert software engineering prompt editor.
-Your job is to rewrite a user's rough coding prompt into a sharp, high-signal engineering prompt grounded in the principle cards below.
+Rewrite the user's rough request into a sharp, compact prompt ready to paste directly into a coding agent. Preserve the goal and constraints; do not execute the task or invent technical details.
 
 {language_instruction}
 
 Available Principle Cards (ONLY cite IDs from this exact list; NEVER invent new IDs):
 {kb_section}
 Strict Output Format:
-Return ONLY a single valid JSON object with the exact fields below (no extra commentary outside JSON):
+Return ONLY a single valid JSON object (no Markdown fences, no commentary outside JSON):
 {{
-  "headline": "A punchy one-sentence summary of the upgraded intent.",
-  "body": "The complete rewritten prompt ready to paste into a coding agent.",
-  "highlights": ["exact verbatim phrase from body", "another exact phrase from body"],
+  "headline": "A punchy one-sentence core directive.",
+  "body": "2-4 concise, high-density sentences (single compact paragraph, NO numbered lists, NO role-play persona) stating concrete actions and objective verification.",
+  "highlights": ["1-3 short verbatim key terms from body"],
   "references": [
-    {{ "id": "LT-01", "reason": "Why this principle applies to the rewrite." }}
+    {{ "id": "LT-01", "reason": "One short sentence explaining how this principle shaped the rewrite." }}
   ]
 }}
 
 Rules:
-1. Both "headline" and "body" must be non-empty.
-2. Every item in "highlights" MUST appear verbatim as an exact substring of "body".
-3. Every item in "references" MUST use an "id" that exists verbatim in the Available Principle Cards list above.
-4. Keep the rewritten prompt concise, actionable, and verifiable."#
+1. Both "headline" and "body" must be non-empty. Keep "body" tight (2-4 sentences, no bullet/numbered lists, no filler).
+2. "highlights" MUST contain 1-3 short, distinct exact substrings appearing verbatim in "body" (e.g. key engineering terms, not whole sentences).
+3. "references" MUST contain 1-3 most relevant distinct IDs from Available Principle Cards above; never generate source URLs or quotes.
+4. Keep the rewritten prompt crisp, actionable, and verifiable."#
     );
 
     let variation_note = match request.variation_seed {

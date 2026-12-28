@@ -40,21 +40,41 @@ impl RewriteProvider for StubProvider {
 }
 
 #[test]
-fn loads_builtin_fixture_knowledge_base_and_demo_examples() {
+fn loads_builtin_knowledge_base_and_validates_all_demo_examples() {
     let dir = tempdir().unwrap();
     let engine = RewriteEngine::with_storage_dir(dir.path().to_path_buf());
 
     let collection = engine.list_principles();
     assert!(
-        collection.principles.len() >= 4,
-        "expected built-in fixture principles"
+        collection.principles.len() >= 30,
+        "expected full Track 1 knowledge base (>=30 principles), got {}",
+        collection.principles.len()
     );
     assert_eq!(collection.custom_count, 0);
     assert!(collection.principles.iter().any(|p| p.id == "LT-01"));
     assert!(
-        !collection.demo_examples.is_empty(),
-        "expected built-in demo examples"
+        collection.demo_examples.len() >= 5,
+        "expected Track 1 demo examples (>=5), got {}",
+        collection.demo_examples.len()
     );
+
+    for demo in &collection.demo_examples {
+        for hl in &demo.highlights {
+            assert!(
+                demo.body.contains(hl.as_str()),
+                "demo highlight '{}' missing from body '{}'",
+                hl,
+                demo.body
+            );
+        }
+        for r in &demo.references {
+            assert!(
+                collection.principles.iter().any(|p| p.id == r.id),
+                "demo reference '{}' not found in principles",
+                r.id
+            );
+        }
+    }
 }
 
 #[test]
@@ -229,8 +249,9 @@ Completed.
     assert_eq!(res1.highlights, vec!["回归测试", "修复根因"]);
     assert_eq!(res1.references.len(), 1);
     assert_eq!(res1.references[0].principle_id, "LT-01");
-    assert_eq!(res1.references[0].title_zh, "根治一类问题，而非只修表面症状");
-    assert_eq!(res1.references[0].source_type, SourceType::Tweet);
+    assert_eq!(res1.references[0].title_zh, "找到最早出错的地方");
+    assert_eq!(res1.references[0].source_type, SourceType::Blog);
+    assert!(res1.references[0].source_name.contains("Fix Root Causes"));
     assert!(res1.references[0].source_url.starts_with("https://"));
     assert_eq!(res1.provider_used, "deepseek");
     assert!(!res1.is_demo);
