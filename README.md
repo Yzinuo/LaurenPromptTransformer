@@ -9,7 +9,7 @@
 ## 并行开发架构
 
 本项目拆分为 3 个共享同一契约的并发模块（对应 GitHub Issues）：
-- **Track 1 (#1)**：土豆姐 Agent 思想知识库与防幻觉契约
+- **Track 1 (#1)** [知识库与演示](data/knowledge.json) · [调研溯源](docs/sources.md) · [防幻觉契约与离线测试](docs/contract.md)
 - **Track 2 (#2)**：Tauri v2 Windows 桌面壳与九维图灵磨砂玻璃 UI
 - **Track 3 (#3)**：Rust 本地 AI 多后端执行引擎（API + 本地 CLI）
 

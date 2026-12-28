@@ -1,0 +1,188 @@
+[
+  {
+    "name": "json log before result",
+    "raw": "log {\"body\":\"trace\"}\n{\"headline\":\"查明原因。\",\"body\":\"检查 \\\"}\\\" 和 {。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}\n{\"done\":true}",
+    "expected": {
+      "headline": "查明原因。",
+      "body": "检查 \"}\" 和 {。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing optional lists",
+    "raw": "{\"headline\":\"检查。\",\"body\":\"重跑。\"}",
+    "expected": {
+      "headline": "检查。",
+      "body": "重跑。",
+      "highlights": [],
+      "references": []
+    }
+  },
+  {
+    "name": "cap valid items",
+    "raw": "{\"headline\":\"查明原因。\",\"body\":\"记录、复现、修复、验证。\",\"highlights\":[\"无效\",\"记录\",\"复现\",\"修复\",\"验证\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\" \"},{\"id\":\"LT-01\",\"reason\":\"依据\"},{\"id\":\"LT-02\",\"reason\":\"依据\"},{\"id\":\"LT-03\",\"reason\":\"依据\"},{\"id\":\"LT-04\",\"reason\":\"依据\"}]}",
+    "expected": {
+      "headline": "查明原因。",
+      "body": "记录、复现、修复、验证。",
+      "highlights": [
+        "记录",
+        "复现",
+        "修复"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "依据"
+        },
+        {
+          "id": "LT-02",
+          "reason": "依据"
+        },
+        {
+          "id": "LT-03",
+          "reason": "依据"
+        }
+      ]
+    }
+  },
+  {
+    "name": "plain",
+    "raw": "{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fence",
+    "raw": "```json\n{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}\n```",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "cli",
+    "raw": "info: {starting}\n{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}\nfinished {\"tokens\":42}",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "prefer-fence",
+    "raw": "{\"log\":42}\n```json\n{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}\n```\ndone",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "quoted braces",
+    "raw": "{\"headline\":\"修复保存失败。\",\"body\":\"检查 \\\"}\\\" 和 {。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "检查 \"}\" 和 {。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "hallucinations",
+    "raw": "{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[null,\"无关\",\"保存\",\"保存\",\" \"],\"references\":[null,{\"id\":\"LT-999\",\"reason\":\"虚构\"},{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\",\"source_url\":\"https://example.org\",\"quote\":\"fabricated\"},{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [
+        "保存"
+      ],
+      "references": [
+        {
+          "id": "LT-01",
+          "reason": "定位失败根因。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "all filtered",
+    "raw": "{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"invalid\"],\"references\":[{\"id\":\"LT-999\",\"reason\":\"?\"}]}",
+    "expected": {
+      "headline": "修复保存失败。",
+      "body": "复现错误。验证保存。",
+      "highlights": [],
+      "references": []
+    }
+  },
+  {
+    "name": "corrupt",
+    "raw": "not json",
+    "error": "PARSE_FAILED"
+  },
+  {
+    "name": "blank headline",
+    "raw": "{\"headline\":\" \",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}",
+    "error": "PARSE_FAILED"
+  },
+  {
+    "name": "empty body",
+    "raw": "{\"headline\":\"修复保存失败。\",\"body\":\"\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}",
+    "error": "PARSE_FAILED"
+  },
+  {
+    "name": "array",
+    "raw": "[{\"headline\":\"修复保存失败。\",\"body\":\"复现错误。验证保存。\",\"highlights\":[\"保存\"],\"references\":[{\"id\":\"LT-01\",\"reason\":\"定位失败根因。\"}]}]",
+    "error": "PARSE_FAILED"
+  }
+]
